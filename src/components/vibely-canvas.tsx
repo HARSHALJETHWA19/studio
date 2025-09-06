@@ -26,10 +26,10 @@ export function VibelyCanvas() {
 
   const { toast } = useToast();
 
-  const getHighestZIndex = useCallback((els: CanvasElement[]) => {
+  const getHighestZIndex = (els: CanvasElement[]) => {
     if (!els || els.length === 0) return 0;
     return els.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
-  }, []);
+  };
 
   const addElement = useCallback((type: 'text' | 'image', content: string, size = { width: 250, height: 150 }) => {
     const newElement: Omit<CanvasElement, 'zIndex'> = {
@@ -45,7 +45,7 @@ export function VibelyCanvas() {
         setSelectedElementId(newElement.id);
         return newElements;
     });
-  }, [setElements, getHighestZIndex]);
+  }, [setElements]);
 
   const addText = useCallback(() => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 }), [addElement]);
   
@@ -75,14 +75,14 @@ export function VibelyCanvas() {
             return prev.map(el => (el.id === id ? { ...el, zIndex: maxZ + 1 } : el))
         });
     }
-  }, [setElements, getHighestZIndex]);
+  }, [setElements]);
 
   const getCanvasText = useCallback(() => elements
     .filter(el => el.type === 'text')
     .map(el => el.content.replace(/<[^>]+>/g, ' '))
     .join('\n'), [elements]);
 
-  const handleGenerateBackground = async () => {
+  const handleGenerateBackground = useCallback(async () => {
     const content = getCanvasText();
     if (!content) {
       toast({ title: "Add text to your canvas", description: "AI needs some text to generate a background." });
@@ -98,9 +98,9 @@ export function VibelyCanvas() {
     } finally {
       setIsGeneratingBackground(false);
     }
-  };
+  }, [getCanvasText, setBackground, toast]);
 
-  const handleExport = async (format: 'png' | 'pdf') => {
+  const handleExport = useCallback(async (format: 'png' | 'pdf') => {
     setSelectedElementId(null);
     await new Promise(resolve => setTimeout(resolve, 100)); // wait for selection state to clear
 
@@ -128,7 +128,10 @@ export function VibelyCanvas() {
     } catch(e) {
         toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas.'})
     }
-  };
+  }, [toast]);
+
+  const openMoodSuggest = useCallback(() => setMoodSuggestOpen(true), []);
+  const openThematicClustering = useCallback(() => setThematicClusteringOpen(true), []);
 
   if (!isMounted) {
     return null; // or a loading spinner
@@ -139,8 +142,8 @@ export function VibelyCanvas() {
       <CanvasToolbar
         onAddText={addText}
         onAddImage={addImage}
-        onOpenMoodSuggest={() => setMoodSuggestOpen(true)}
-        onOpenThematicClustering={() => setThematicClusteringOpen(true)}
+        onOpenMoodSuggest={openMoodSuggest}
+        onOpenThematicClustering={openThematicClustering}
         onGenerateBackground={handleGenerateBackground}
         isGeneratingBackground={isGeneratingBackground}
         onExport={handleExport}
