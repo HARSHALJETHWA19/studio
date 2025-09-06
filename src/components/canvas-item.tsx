@@ -89,6 +89,8 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   const handleContentChange = (e: React.FocusEvent<HTMLDivElement>) => {
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   };
+  
+  const isHTML = (str: string) => /<\/?[a-z][\s\S]*>/i.test(str);
 
   return (
     <div
@@ -115,8 +117,10 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
             suppressContentEditableWarning
             onBlur={handleContentChange}
             className="w-full h-full p-4 text-lg focus:outline-none"
-            dangerouslySetInnerHTML={{ __html: element.content }}
-          />
+            {...(isHTML(element.content) && { dangerouslySetInnerHTML: { __html: element.content } })}
+          >
+            {!isHTML(element.content) ? element.content : undefined}
+          </div>
         )}
         {element.type === 'image' && (
           <Image
