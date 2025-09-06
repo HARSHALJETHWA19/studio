@@ -26,10 +26,10 @@ export function VibelyCanvas() {
 
   const { toast } = useToast();
 
-  const getHighestZIndex = (els: CanvasElement[]) => {
+  const getHighestZIndex = useCallback((els: CanvasElement[]) => {
     if (!els || els.length === 0) return 0;
     return els.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
-  };
+  }, []);
 
   const addElement = useCallback((type: 'text' | 'image', content: string, size = { width: 250, height: 150 }) => {
     const newElement: Omit<CanvasElement, 'zIndex'> = {
@@ -45,7 +45,7 @@ export function VibelyCanvas() {
         setSelectedElementId(newElement.id);
         return newElements;
     });
-  }, [setElements]);
+  }, [setElements, getHighestZIndex]);
 
   const addText = useCallback(() => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 }), [addElement]);
   
@@ -75,7 +75,7 @@ export function VibelyCanvas() {
             return prev.map(el => (el.id === id ? { ...el, zIndex: maxZ + 1 } : el))
         });
     }
-  }, [setElements]);
+  }, [setElements, getHighestZIndex]);
 
   const getCanvasText = useCallback(() => elements
     .filter(el => el.type === 'text')
