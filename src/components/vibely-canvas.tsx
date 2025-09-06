@@ -77,7 +77,13 @@ export function VibelyCanvas() {
                 return els.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
             };
             const maxZ = getHighestZIndex(prev);
-            return prev.map(el => (el.id === id ? { ...el, zIndex: maxZ + 1 } : el))
+            const currentElement = prev.find(el => el.id === id);
+            
+            // Only update z-indices if the selected element is not already on top
+            if (currentElement && currentElement.zIndex < maxZ) {
+                return prev.map(el => (el.id === id ? { ...el, zIndex: maxZ + 1 } : el));
+            }
+            return prev;
         });
     }
   }, [setElements]);
