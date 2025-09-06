@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import type { CanvasElement } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { CanvasToolbar } from './canvas-toolbar';
@@ -26,9 +26,10 @@ export function VibelyCanvas() {
 
   const { toast } = useToast();
 
-  const getHighestZIndex = () => {
+  const getHighestZIndex = useCallback(() => {
+    if (!elements || elements.length === 0) return 0;
     return elements.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
-  };
+  }, [elements]);
 
   const addElement = useCallback((type: 'text' | 'image', content: string, size = { width: 250, height: 150 }) => {
     const newElement: CanvasElement = {
@@ -41,7 +42,7 @@ export function VibelyCanvas() {
     };
     setElements(prev => [...prev, newElement]);
     setSelectedElementId(newElement.id);
-  }, [setElements]);
+  }, [setElements, getHighestZIndex]);
 
   const addText = () => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 });
   
@@ -69,7 +70,7 @@ export function VibelyCanvas() {
       const newZIndex = getHighestZIndex() + 1;
       updateElement(id, { zIndex: newZIndex });
     }
-  }, [updateElement]);
+  }, [updateElement, getHighestZIndex]);
 
   const getCanvasText = () => elements
     .filter(el => el.type === 'text')
