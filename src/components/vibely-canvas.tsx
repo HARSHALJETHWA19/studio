@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import type { CanvasElement } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { CanvasToolbar } from './canvas-toolbar';
@@ -20,6 +20,9 @@ export function VibelyCanvas() {
   const [moodSuggestOpen, setMoodSuggestOpen] = useState(false);
   const [thematicClusteringOpen, setThematicClusteringOpen] = useState(false);
   const [isGeneratingBackground, setIsGeneratingBackground] = useState(false);
+  
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => setIsMounted(true), []);
 
   const { toast } = useToast();
 
@@ -120,6 +123,10 @@ export function VibelyCanvas() {
         toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas.'})
     }
   };
+
+  if (!isMounted) {
+    return null; // or a loading spinner
+  }
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-background">
