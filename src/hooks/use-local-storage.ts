@@ -1,47 +1,32 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T) => void] {
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
+/**
+ * React hook for persisting state to localStorage.
+ * Works safely in Next.js (SSR) by checking for `window`.
+ */
+export default function useLocalStorage<T>(key: string, initialValue: T) {
+  const [value, setValue] = useState<T>(() => {
+    // Avoid SSR issues
+    if (typeof window === "undefined") return initialValue;
+    try {
+      const jsonValue = localStorage.getItem(key);
+      return jsonValue != null ? JSON.parse(jsonValue) : initialValue;
+    } catch (err) {
+      console.warn(`useLocalStorage: error reading key "${key}"`, err);
+      return initialValue;
+    }
+  });
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     try {
-      const item = window.localStorage.getItem(key);
-      if (item) {
-        setStoredValue(JSON.parse(item));
-      }
-    } catch (error) {
-      console.error(error);
-      setStoredValue(initialValue);
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {
+      console.warn(`useLocalStorage: error writing key "${key}"`, err);
     }
-  }, [key, initialValue]);
+  }, [key, value]); // ✅ only re-run when key or value changes
 
-  const setValue = (value: T | ((val: T) => T)) => {
-    try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-  
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === key && e.newValue) {
-        setStoredValue(JSON.parse(e.newValue));
-      }
-    };
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, [key]);
-
-  return [storedValue, setValue as (value: T) => void];
+  return [value, setValue] as const;
 }
-
-export default useLocalStorage;
