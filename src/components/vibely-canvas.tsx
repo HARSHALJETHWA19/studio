@@ -26,22 +26,25 @@ export function VibelyCanvas() {
 
   const { toast } = useToast();
 
-  const getHighestZIndex = useCallback(() => {
-    if (!elements || elements.length === 0) return 0;
-    return elements.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
-  }, [elements]);
+  const getHighestZIndex = useCallback((els: CanvasElement[]) => {
+    if (!els || els.length === 0) return 0;
+    return els.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
+  }, []);
 
   const addElement = useCallback((type: 'text' | 'image', content: string, size = { width: 250, height: 150 }) => {
-    const newElement: CanvasElement = {
+    const newElement: Omit<CanvasElement, 'zIndex'> = {
       id: crypto.randomUUID(),
       type,
       content,
       position: { x: window.innerWidth / 2 - 125, y: window.innerHeight / 2 - 75 },
       size,
-      zIndex: getHighestZIndex() + 1,
     };
-    setElements(prev => [...prev, newElement]);
-    setSelectedElementId(newElement.id);
+    setElements(prev => {
+        const newZIndex = getHighestZIndex(prev) + 1;
+        const newElements = [...prev, {...newElement, zIndex: newZIndex}];
+        setSelectedElementId(newElement.id);
+        return newElements;
+    });
   }, [setElements, getHighestZIndex]);
 
   const addText = useCallback(() => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 }), [addElement]);
@@ -67,10 +70,12 @@ export function VibelyCanvas() {
   const selectElement = useCallback((id: string | null) => {
     setSelectedElementId(id);
     if (id) {
-      const newZIndex = getHighestZIndex() + 1;
-      updateElement(id, { zIndex: newZIndex });
+        setElements(prev => {
+            const maxZ = getHighestZIndex(prev);
+            return prev.map(el => (el.id === id ? { ...el, zIndex: maxZ + 1 } : el))
+        });
     }
-  }, [updateElement, getHighestZIndex]);
+  }, [setElements, getHighestZIndex]);
 
   const getCanvasText = useCallback(() => elements
     .filter(el => el.type === 'text')
