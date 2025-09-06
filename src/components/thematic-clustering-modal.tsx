@@ -66,7 +66,7 @@ export function ThematicClusteringModal({ open, onOpenChange, elements }: Themat
             {clusters?.map((cluster) => (
               <Card key={cluster.theme}>
                 <CardHeader>
-                  <CardTitle><Badge>{cluster.theme}</CardTitle></CardTitle>
+                  <CardTitle><Badge>{cluster.theme}</Badge></CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="list-disc pl-5 space-y-2">
