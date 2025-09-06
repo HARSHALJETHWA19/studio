@@ -1,3 +1,9 @@
+import { VibelyCanvas } from "@/components/vibely-canvas";
+
 export default function Home() {
-  return <></>;
+  return (
+    <main>
+      <VibelyCanvas />
+    </main>
+  );
 }
