@@ -35,15 +35,6 @@ export async function generateBackground(
   return generateBackgroundFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'generateBackgroundPrompt',
-  input: {schema: GenerateBackgroundInputSchema},
-  output: {schema: GenerateBackgroundOutputSchema},
-  prompt: `Based on the mood board content: "{{moodBoardContent}}", generate a background image that visually complements the content.  The image should enhance the overall aesthetic and create a cohesive visual experience for the user. The background should not be too distracting, and should subtly reflect the overall theme.
-
-Ensure the output is a data URI representing the generated image.`, // Ensure clear instruction for data URI output
-});
-
 const generateBackgroundFlow = ai.defineFlow(
   {
     name: 'generateBackgroundFlow',
@@ -53,7 +44,7 @@ const generateBackgroundFlow = ai.defineFlow(
   async input => {
     const {media} = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: input.moodBoardContent,
+      prompt: `Generate a background image that visually complements the following content: "${input.moodBoardContent}". The image should be aesthetically pleasing but not distracting.`,
     });
     if (!media) {
       throw new Error('No media was generated from the prompt.');

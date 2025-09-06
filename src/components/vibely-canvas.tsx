@@ -48,7 +48,7 @@ export function VibelyCanvas() {
     });
   }, [setElements]);
 
-  const addText = useCallback(() => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 }), [addElement]);
+  const addText = useCallback(() => addElement('text', '<p>Start writing...</p>', { width: 250, height: 100 }), [addElement]);
   
   const addImage = useCallback(() => {
     const url = prompt("Enter image URL:", "https://picsum.photos/400/300");
@@ -79,7 +79,6 @@ export function VibelyCanvas() {
             const maxZ = getHighestZIndex(prev);
             const currentElement = prev.find(el => el.id === id);
             
-            // Only update z-indices if the selected element is not already on top
             if (currentElement && currentElement.zIndex < maxZ) {
                 return prev.map(el => (el.id === id ? { ...el, zIndex: maxZ + 1 } : el));
             }
