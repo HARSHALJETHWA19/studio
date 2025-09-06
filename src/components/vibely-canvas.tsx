@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useCallback, useEffect } from 'react';
@@ -26,26 +27,26 @@ export function VibelyCanvas() {
 
   const { toast } = useToast();
 
-  const getHighestZIndex = useCallback((els: CanvasElement[]) => {
-    if (!els || els.length === 0) return 0;
-    return els.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
-  }, []);
-
   const addElement = useCallback((type: 'text' | 'image', content: string, size = { width: 250, height: 150 }) => {
-    const newElement: Omit<CanvasElement, 'zIndex'> = {
-      id: crypto.randomUUID(),
-      type,
-      content,
-      position: { x: window.innerWidth / 2 - 125, y: window.innerHeight / 2 - 75 },
-      size,
-    };
     setElements(prev => {
+        const getHighestZIndex = (els: CanvasElement[]) => {
+            if (!els || els.length === 0) return 0;
+            return els.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
+        };
         const newZIndex = getHighestZIndex(prev) + 1;
-        const newElements = [...prev, {...newElement, zIndex: newZIndex}];
+
+        const newElement: CanvasElement = {
+          id: crypto.randomUUID(),
+          type,
+          content,
+          position: { x: window.innerWidth / 2 - 125, y: window.innerHeight / 2 - 75 },
+          size,
+          zIndex: newZIndex
+        };
         setSelectedElementId(newElement.id);
-        return newElements;
+        return [...prev, newElement];
     });
-  }, [setElements, getHighestZIndex]);
+  }, [setElements]);
 
   const addText = useCallback(() => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 }), [addElement]);
   
@@ -71,11 +72,15 @@ export function VibelyCanvas() {
     setSelectedElementId(id);
     if (id) {
         setElements(prev => {
+             const getHighestZIndex = (els: CanvasElement[]) => {
+                if (!els || els.length === 0) return 0;
+                return els.reduce((maxZ, el) => Math.max(el.zIndex, maxZ), 0);
+            };
             const maxZ = getHighestZIndex(prev);
             return prev.map(el => (el.id === id ? { ...el, zIndex: maxZ + 1 } : el))
         });
     }
-  }, [setElements, getHighestZIndex]);
+  }, [setElements]);
 
   const getCanvasText = useCallback(() => elements
     .filter(el => el.type === 'text')
