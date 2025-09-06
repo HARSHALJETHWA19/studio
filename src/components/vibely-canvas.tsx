@@ -72,10 +72,10 @@ export function VibelyCanvas() {
     }
   }, [updateElement, getHighestZIndex]);
 
-  const getCanvasText = () => elements
+  const getCanvasText = useCallback(() => elements
     .filter(el => el.type === 'text')
     .map(el => el.content.replace(/<[^>]+>/g, ' '))
-    .join('\n');
+    .join('\n'), [elements]);
 
   const handleGenerateBackground = async () => {
     const content = getCanvasText();
