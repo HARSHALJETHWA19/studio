@@ -44,14 +44,14 @@ export function VibelyCanvas() {
     setSelectedElementId(newElement.id);
   }, [setElements, getHighestZIndex]);
 
-  const addText = () => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 });
+  const addText = useCallback(() => addElement('text', '<h2>Start writing...</h2>', { width: 250, height: 100 }), [addElement]);
   
-  const addImage = () => {
+  const addImage = useCallback(() => {
     const url = prompt("Enter image URL:", "https://picsum.photos/400/300");
     if (url) {
       addElement('image', url, { width: 400, height: 300 });
     }
-  };
+  }, [addElement]);
 
   const updateElement = useCallback((id: string, props: Partial<CanvasElement>) => {
     setElements(prev => prev.map(el => (el.id === id ? { ...el, ...props } : el)));
