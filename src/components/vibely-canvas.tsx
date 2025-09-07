@@ -94,15 +94,19 @@ export function VibelyCanvas() {
     setSelectedElementId(null);
     await new Promise(resolve => setTimeout(resolve, 100)); // wait for selection state to clear
 
-    const canvasEl = document.getElementById('canvas-area')?.parentElement;
+    const canvasEl = document.getElementById('canvas-area');
     if (!canvasEl) return;
     
     try {
+        canvasEl.scrollTo(0, 0); // Scroll to top-left before capture
+
         const canvas = await html2canvas(canvasEl, {
             useCORS: true,
             allowTaint: true,
             scale: 2, 
-            backgroundColor: null, 
+            backgroundColor: null,
+            width: canvasEl.scrollWidth, // Use scrollWidth to capture full width
+            height: canvasEl.scrollHeight, // Use scrollHeight to capture full height
             onclone: (document) => {
                 document.querySelectorAll('img').forEach(img => {
                     if (img.crossOrigin !== 'anonymous') {
@@ -141,7 +145,7 @@ export function VibelyCanvas() {
   }
 
   return (
-    <div className="w-full h-full relative">
+    <div className="w-full h-full relative overflow-auto">
       <CanvasToolbar
         onAddText={addText}
         onAddImage={addImage}

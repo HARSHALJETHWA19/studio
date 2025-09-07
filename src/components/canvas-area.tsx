@@ -50,7 +50,7 @@ export function CanvasArea({
     <div
       id="canvas-area"
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full"
+      className="absolute inset-0 w-full h-full overflow-auto"
       style={style}
       onClick={handleCanvasClick}
     >
