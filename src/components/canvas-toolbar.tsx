@@ -2,25 +2,46 @@
 
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Wand2, Type, Image as ImageIcon, Sparkles, FolderTree, Download, Plus } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Wand2, Type, Image as ImageIcon, Sparkles, FolderTree, Download, Plus, Palette } from "lucide-react";
 
 interface CanvasToolbarProps {
   onAddText: () => void;
   onAddImage: () => void;
   onOpenMoodSuggest: () => void;
   onOpenThematicClustering: () => void;
-  onGenerateBackground: () => void;
-  isGeneratingBackground: boolean;
+  onSetBackground: (background: string) => void;
   onExport: (format: 'png' | 'pdf') => void;
 }
+
+const backgroundOptions = [
+  // Solid Colors
+  '#FFFFFF', '#F2F2F2', '#D9D9D9', '#BFBFBF', '#A6A6A6', '#8C8C8C',
+  '#FFE5E5', '#FFCCE5', '#FFB2E5', '#E5B2FF', '#B2B2FF', '#B2D8FF',
+  '#B2FFFF', '#B2FFD8', '#B2FFB2', '#D8FFB2', '#FFFFB2', '#FFE5B2',
+
+  // Gradients
+  'linear-gradient(to right, #ff7e5f, #feb47b)',
+  'linear-gradient(to right, #ff9a9e, #fad0c4)',
+  'linear-gradient(to right, #a1c4fd, #c2e9fb)',
+  'linear-gradient(to right, #667eea, #764ba2)',
+  'linear-gradient(to right, #89f7fe, #66a6ff)',
+  'linear-gradient(to right, #d4fc79, #96e6a1)',
+  'linear-gradient(to right, #fddb92, #d1fdff)',
+  'linear-gradient(to right, #fbc2eb, #a6c1ee)',
+  'linear-gradient(to right, #fff1eb, #ace0f9)',
+  'linear-gradient(to right, #c1dfc4, #deecdd)',
+  'linear-gradient(to right, #e0c3fc, #8ec5fc)',
+  'linear-gradient(to right, #f093fb, #f5576c)',
+];
+
 
 export function CanvasToolbar({
   onAddText,
   onAddImage,
   onOpenMoodSuggest,
   onOpenThematicClustering,
-  onGenerateBackground,
-  isGeneratingBackground,
+  onSetBackground,
   onExport,
 }: CanvasToolbarProps) {
   return (
@@ -59,12 +80,28 @@ export function CanvasToolbar({
               <FolderTree className="mr-2" />
               <span>Cluster Themes</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onGenerateBackground} disabled={isGeneratingBackground}>
-              <ImageIcon className="mr-2" />
-              <span>{isGeneratingBackground ? "Generating..." : "Generate Background"}</span>
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" title="Change Background">
+              <Palette />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="top" className="w-64">
+             <div className="grid grid-cols-6 gap-2">
+                {backgroundOptions.map((bg) => (
+                    <button
+                        key={bg}
+                        className="w-8 h-8 rounded-full border border-border"
+                        style={{ background: bg }}
+                        onClick={() => onSetBackground(bg)}
+                    />
+                ))}
+             </div>
+          </PopoverContent>
+        </Popover>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

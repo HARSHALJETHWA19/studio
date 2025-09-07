@@ -8,19 +8,17 @@ import { CanvasToolbar } from './canvas-toolbar';
 import { CanvasArea } from './canvas-area';
 import { MoodSuggestModal } from './mood-suggest-modal';
 import { ThematicClusteringModal } from './thematic-clustering-modal';
-import { generateBackground } from '@/ai/flows/ai-generated-background';
 import { useToast } from '@/hooks/use-toast';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 export function VibelyCanvas() {
   const [elements, setElements] = useLocalStorage<CanvasElement[]>('vibely-canvas-elements', []);
-  const [background, setBackground] = useLocalStorage<string>('vibely-canvas-background', '');
+  const [background, setBackground] = useLocalStorage<string>('vibely-canvas-background', '#F2F2F2');
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
 
   const [moodSuggestOpen, setMoodSuggestOpen] = useState(false);
   const [thematicClusteringOpen, setThematicClusteringOpen] = useState(false);
-  const [isGeneratingBackground, setIsGeneratingBackground] = useState(false);
   
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
@@ -48,7 +46,7 @@ export function VibelyCanvas() {
     });
   }, [setElements]);
 
-  const addText = useCallback(() => addElement('text', 'Start writing...', { width: 250, height: 100 }), [addElement]);
+  const addText = useCallback(() => addElement('text', '<p>Start writing...</p>', { width: 250, height: 100 }), [addElement]);
   
   const addImage = useCallback(() => {
     const url = prompt("Enter image URL:", "https://picsum.photos/400/300");
@@ -88,24 +86,9 @@ export function VibelyCanvas() {
     .map(el => el.content.replace(/<[^>]+>/g, ' '))
     .join('\n'), [elements]);
 
-  const handleGenerateBackground = useCallback(async () => {
-    const content = getCanvasText();
-    if (!content) {
-      toast({ title: "Add text to your canvas", description: "AI needs some text to generate a background." });
-      return;
-    }
-    setIsGeneratingBackground(true);
-    try {
-      const result = await generateBackground({ moodBoardContent: content });
-      setBackground(result.backgroundImageDataUri);
-      toast({ title: "Success!", description: "New background generated." });
-    } catch (error) {
-      console.error(error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to generate background." });
-    } finally {
-      setIsGeneratingBackground(false);
-    }
-  }, [getCanvasText, setBackground, toast]);
+  const handleSetBackground = useCallback((newBackground: string) => {
+    setBackground(newBackground);
+  }, [setBackground]);
 
   const handleExport = useCallback(async (format: 'png' | 'pdf') => {
     setSelectedElementId(null);
@@ -151,8 +134,7 @@ export function VibelyCanvas() {
         onAddImage={addImage}
         onOpenMoodSuggest={openMoodSuggest}
         onOpenThematicClustering={openThematicClustering}
-        onGenerateBackground={handleGenerateBackground}
-        isGeneratingBackground={isGeneratingBackground}
+        onSetBackground={handleSetBackground}
         onExport={handleExport}
       />
       <CanvasArea

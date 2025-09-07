@@ -35,7 +35,7 @@ export function CanvasArea({
       ref={canvasRef}
       className="absolute inset-0 w-full h-full"
       style={{
-        backgroundImage: `url('${background}')`,
+        background: background.startsWith('data:') ? `url('${background}')` : background,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
