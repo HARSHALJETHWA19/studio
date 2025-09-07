@@ -91,7 +91,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   const handleContentChange = (e: React.FocusEvent<HTMLDivElement>) => {
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   };
-  
+
   // Set the initial content when the element content changes from the outside
   useEffect(() => {
     if (editableRef.current && element.type === 'text' && editableRef.current.innerHTML !== element.content) {
@@ -119,15 +119,15 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     >
       <div className="w-full h-full overflow-hidden rounded-lg">
         {element.type === 'text' && (
-          <div
-            key={element.id} // Force re-mount on new element to make it editable
+           <div
+            key={element.id}
             ref={editableRef}
             contentEditable
             suppressContentEditableWarning
             onBlur={handleContentChange}
             className="w-full h-full p-4 text-lg focus:outline-none cursor-text"
-            dangerouslySetInnerHTML={{ __html: element.content }}
             onClick={() => onSelect(element.id)}
+            dangerouslySetInnerHTML={{ __html: element.content }}
           />
         )}
         {element.type === 'image' && (

@@ -39,7 +39,7 @@ export function VibelyCanvas() {
           id: crypto.randomUUID(),
           type,
           content,
-          position: { x: window.innerWidth / 2 - 125, y: window.innerHeight / 2 - 75 },
+          position: { x: (window.innerWidth / 2) - 300, y: (window.innerHeight / 2) - 200 },
           size,
           zIndex: newZIndex
         };
@@ -119,7 +119,7 @@ export function VibelyCanvas() {
 
         if (format === 'png') {
             const link = document.createElement('a');
-            link.download = 'vibely-canvas.png';
+            link.download = 'aura-board.png';
             link.href = imgData;
             link.click();
         } else {
@@ -129,7 +129,7 @@ export function VibelyCanvas() {
                 format: [canvas.width, canvas.height],
             });
             pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
-            pdf.save('vibely-canvas.pdf');
+            pdf.save('aura-board.pdf');
         }
     } catch(e) {
         toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas.'})
@@ -144,7 +144,7 @@ export function VibelyCanvas() {
   }
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-background">
+    <div className="w-full h-full">
       <CanvasToolbar
         onAddText={addText}
         onAddImage={addImage}
