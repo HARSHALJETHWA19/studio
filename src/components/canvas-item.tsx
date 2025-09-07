@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { CanvasElement } from "@/lib/types";
@@ -17,13 +18,14 @@ interface CanvasItemProps {
 
 export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }: CanvasItemProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const editableRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
   const resizeStart = useRef({ width: 0, height: 0, x: 0, y: 0 });
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button')) {
+    if ((e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button') || (e.target as HTMLElement).closest('[contenteditable=true]')) {
       return;
     }
     e.preventDefault();
@@ -90,6 +92,13 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   };
   
+  // Set the initial content when the element content changes from the outside
+  useEffect(() => {
+    if (editableRef.current && element.type === 'text' && editableRef.current.innerHTML !== element.content) {
+      editableRef.current.innerHTML = element.content;
+    }
+  }, [element.content, element.type]);
+
   return (
     <div
       ref={ref}
@@ -111,11 +120,14 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
       <div className="w-full h-full overflow-hidden rounded-lg">
         {element.type === 'text' && (
           <div
+            key={element.id} // Force re-mount on new element to make it editable
+            ref={editableRef}
             contentEditable
             suppressContentEditableWarning
             onBlur={handleContentChange}
-            className="w-full h-full p-4 text-lg focus:outline-none"
+            className="w-full h-full p-4 text-lg focus:outline-none cursor-text"
             dangerouslySetInnerHTML={{ __html: element.content }}
+            onClick={() => onSelect(element.id)}
           />
         )}
         {element.type === 'image' && (
@@ -136,7 +148,10 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
             variant="destructive"
             size="icon"
             className="delete-button absolute -top-4 -right-4 w-8 h-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-            onClick={() => onDelete(element.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(element.id);
+            }}
           >
             <Trash2 className="w-4 h-4" />
           </Button>
