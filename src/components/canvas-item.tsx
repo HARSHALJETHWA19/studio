@@ -76,7 +76,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
 
   const handleDoubleClick = useCallback(() => {
     if (element.type === 'text') {
-      setIsDraggable(true);
+      setIsDraggable(prev => !prev);
       onSelect(element.id); // Also select it
     }
   }, [element.type, onSelect, element.id]);
@@ -142,10 +142,10 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
         zIndex: element.zIndex,
         cursor: getCursor(),
       }}
-      onMouseDown={element.type === 'image' ? handleMouseDown : undefined} // Image is always draggable
+      onMouseDown={element.type === 'image' ? handleMouseDown : isDraggable ? handleMouseDown : undefined} // Image is always draggable, text is only draggable if toggled
       onDoubleClick={handleDoubleClick}
     >
-      <div className="w-full h-full overflow-hidden rounded-lg" onMouseDown={element.type === 'text' ? handleMouseDown : undefined}>
+      <div className="w-full h-full overflow-hidden rounded-lg">
         {element.type === 'text' ? (
            <div
             key={element.id}
