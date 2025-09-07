@@ -19,35 +19,18 @@ interface CanvasItemProps {
 export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }: CanvasItemProps) {
   const ref = useRef<HTMLDivElement>(null);
   const editableRef = useRef<HTMLDivElement>(null);
+  
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
+  
   const dragStart = useRef({ x: 0, y: 0 });
   const resizeStart = useRef({ width: 0, height: 0, x: 0, y: 0 });
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button') || (e.target as HTMLElement).closest('[contenteditable=true]')) {
-      return;
-    }
-    e.preventDefault();
-    e.stopPropagation();
-    onSelect(element.id);
-    setIsDragging(true);
-    dragStart.current = { x: e.clientX - element.position.x, y: e.clientY - element.position.y };
-  };
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+    setIsResizing(false);
+  }, []);
   
-  const handleResizeMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onSelect(element.id);
-    setIsResizing(true);
-    resizeStart.current = {
-      width: element.size.width,
-      height: element.size.height,
-      x: e.clientX,
-      y: e.clientY,
-    };
-  };
-
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (isDragging) {
       onUpdate(element.id, {
@@ -69,10 +52,29 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     }
   }, [isDragging, isResizing, element.id, onUpdate]);
 
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false);
-    setIsResizing(false);
-  }, []);
+  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button') || (e.target as HTMLElement).closest('[contenteditable=true]')) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    onSelect(element.id);
+    setIsDragging(true);
+    dragStart.current = { x: e.clientX - element.position.x, y: e.clientY - element.position.y };
+  }, [element.id, element.position.x, element.position.y, onSelect]);
+  
+  const handleResizeMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onSelect(element.id);
+    setIsResizing(true);
+    resizeStart.current = {
+      width: element.size.width,
+      height: element.size.height,
+      x: e.clientX,
+      y: e.clientY,
+    };
+  }, [element.id, element.size.height, element.size.width, onSelect]);
 
   useEffect(() => {
     if (isDragging || isResizing) {
@@ -88,20 +90,14 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     };
   }, [isDragging, isResizing, handleMouseMove, handleMouseUp]);
 
-  const handleContentChange = (e: React.FocusEvent<HTMLDivElement>) => {
+  const handleContentChange = useCallback((e: React.FocusEvent<HTMLDivElement>) => {
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
-  };
+  }, [element.id, onUpdate]);
 
-  useEffect(() => {
-    if (editableRef.current && element.type === 'text' && editableRef.current.innerHTML !== element.content) {
-      editableRef.current.innerHTML = element.content;
-    }
-  }, [element.content, element.type]);
-
-  const handleEditableClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleEditableClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     e.stopPropagation();
     onSelect(element.id);
-  }
+  }, [element.id, onSelect]);
 
   return (
     <div
@@ -122,7 +118,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
       onMouseDown={handleMouseDown}
     >
       <div className="w-full h-full overflow-hidden rounded-lg">
-        {element.type === 'text' && (
+        {element.type === 'text' ? (
            <div
             key={element.id}
             ref={editableRef}
@@ -133,8 +129,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
             onClick={handleEditableClick}
             dangerouslySetInnerHTML={{ __html: element.content }}
           />
-        )}
-        {element.type === 'image' && (
+        ) : (
           <Image
             src={element.content}
             alt="User uploaded content"
