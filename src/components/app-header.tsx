@@ -1,16 +1,15 @@
 
 "use client";
 
-import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { HelpCircle, Share2 } from "lucide-react";
 
 export function AppHeader() {
-  const { isMobile } = useSidebar();
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-      <SidebarTrigger className="shrink-0" />
+      <SidebarTrigger className="shrink-0 md:hidden" />
       <div className="w-full flex-1">
         <h1 className="font-semibold text-lg">Home</h1>
       </div>
@@ -23,7 +22,7 @@ export function AppHeader() {
           <HelpCircle className="size-5" />
         </Button>
         <Avatar className="size-9">
-          <AvatarImage src="https://picsum.photos/100" />
+          <AvatarImage src="https://picsum.photos/100" data-ai-hint="person face" />
           <AvatarFallback>U</AvatarFallback>
         </Avatar>
       </div>
