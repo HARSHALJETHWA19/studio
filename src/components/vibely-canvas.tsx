@@ -102,12 +102,12 @@ export function VibelyCanvas() {
             useCORS: true,
             allowTaint: true,
             scale: 2,
+            width: canvasEl.scrollWidth,
+            height: canvasEl.scrollHeight,
             onclone: (document) => {
-                // For Next.js <Image> components, the src might be processed.
-                // This attempts to find the original src if it exists.
                 document.querySelectorAll('img').forEach(img => {
-                    if ((img as any)._nextimage) {
-                        img.src = (img as any)._nextimage.src;
+                    if (img.crossOrigin !== 'anonymous') {
+                        img.crossOrigin = 'anonymous';
                     }
                 });
             }
