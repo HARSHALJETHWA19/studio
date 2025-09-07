@@ -90,8 +90,6 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   };
   
-  const isHTML = (str: string) => /<\/?[a-z][\s\S]*>/i.test(str);
-
   return (
     <div
       ref={ref}
@@ -117,10 +115,8 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
             suppressContentEditableWarning
             onBlur={handleContentChange}
             className="w-full h-full p-4 text-lg focus:outline-none"
-            {...(isHTML(element.content) && { dangerouslySetInnerHTML: { __html: element.content } })}
-          >
-            {!isHTML(element.content) ? element.content : undefined}
-          </div>
+            dangerouslySetInnerHTML={{ __html: element.content }}
+          />
         )}
         {element.type === 'image' && (
           <Image
