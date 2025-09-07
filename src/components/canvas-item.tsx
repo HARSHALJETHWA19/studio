@@ -55,8 +55,15 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
 
-    // Prevent dragging when clicking on resize handle, delete button, or an already-focused editable element
-    if (target.closest('.resize-handle') || target.closest('.delete-button') || (target.closest('[contenteditable=true]') && document.activeElement === target)) {
+    // If clicking on resize handle or delete button, do nothing else
+    if (target.closest('.resize-handle') || target.closest('.delete-button')) {
+      return;
+    }
+    
+    // If clicking on an editable area, let the browser handle focus
+    // and don't initiate a drag.
+    if (target.closest('[contenteditable=true]')) {
+      onSelect(element.id);
       return;
     }
 
@@ -97,11 +104,12 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   const handleContentChange = useCallback((e: React.FocusEvent<HTMLDivElement>) => {
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   }, [element.id, onUpdate]);
-
-  const handleEditableClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    onSelect(element.id);
-  }, [element.id, onSelect]);
+  
+  // This function is no longer needed as the main mouseDown handler takes care of selection.
+  // const handleEditableClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+  //   e.stopPropagation();
+  //   onSelect(element.id);
+  // }, [element.id, onSelect]);
 
   return (
     <div
@@ -130,7 +138,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
             suppressContentEditableWarning
             onBlur={handleContentChange}
             className="w-full h-full p-4 text-lg focus:outline-none cursor-text"
-            onClick={handleEditableClick}
+            // onClick={handleEditableClick} // No longer needed
             dangerouslySetInnerHTML={{ __html: element.content }}
           />
         ) : (
