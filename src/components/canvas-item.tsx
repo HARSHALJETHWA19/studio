@@ -18,7 +18,6 @@ interface CanvasItemProps {
 
 export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }: CanvasItemProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const editableRef = useRef<HTMLDivElement>(null);
   
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -29,10 +28,12 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);
     setIsResizing(false);
+    document.body.style.cursor = 'default';
   }, []);
   
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (isDragging) {
+      document.body.style.cursor = 'grabbing';
       onUpdate(element.id, {
         position: {
           x: e.clientX - dragStart.current.x,
@@ -41,6 +42,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
       });
     }
     if (isResizing) {
+       document.body.style.cursor = 'se-resize';
       const dx = e.clientX - resizeStart.current.x;
       const dy = e.clientY - resizeStart.current.y;
       onUpdate(element.id, {
@@ -53,22 +55,12 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   }, [isDragging, isResizing, element.id, onUpdate]);
 
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-
     // If clicking on resize handle or delete button, do nothing else
-    if (target.closest('.resize-handle') || target.closest('.delete-button')) {
+    if ((e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button')) {
       return;
     }
     
-    // If clicking on an editable area, let the browser handle focus
-    // and don't initiate a drag.
-    if (target.closest('[contenteditable=true]')) {
-      onSelect(element.id);
-      return;
-    }
-
     e.preventDefault();
-    e.stopPropagation();
     onSelect(element.id);
     setIsDragging(true);
     dragStart.current = { x: e.clientX - element.position.x, y: e.clientY - element.position.y };
@@ -105,11 +97,10 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   }, [element.id, onUpdate]);
   
-  // This function is no longer needed as the main mouseDown handler takes care of selection.
-  // const handleEditableClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-  //   e.stopPropagation();
-  //   onSelect(element.id);
-  // }, [element.id, onSelect]);
+  const handleEditableMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    onSelect(element.id);
+    e.stopPropagation();
+  };
 
   return (
     <div
@@ -133,12 +124,11 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
         {element.type === 'text' ? (
            <div
             key={element.id}
-            ref={editableRef}
             contentEditable
             suppressContentEditableWarning
             onBlur={handleContentChange}
+            onMouseDown={handleEditableMouseDown}
             className="w-full h-full p-4 text-lg focus:outline-none cursor-text"
-            // onClick={handleEditableClick} // No longer needed
             dangerouslySetInnerHTML={{ __html: element.content }}
           />
         ) : (
