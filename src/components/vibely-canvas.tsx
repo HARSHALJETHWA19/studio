@@ -111,9 +111,8 @@ export function VibelyCanvas() {
             logging: true,
         });
 
-        const imgData = canvas.toDataURL('image/png');
-
         if (format === 'png') {
+            const imgData = canvas.toDataURL('image/png');
             const link = document.createElement('a');
             link.download = 'aura-board.png';
             link.href = imgData;
@@ -124,7 +123,7 @@ export function VibelyCanvas() {
                 unit: 'px',
                 format: [canvas.width, canvas.height],
             });
-            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+            pdf.addImage(canvas, 'PNG', 0, 0, canvas.width, canvas.height);
             pdf.save('aura-board.pdf');
         }
     } catch(e) {
