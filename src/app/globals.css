@@ -79,6 +79,6 @@
   }
 }
 
-.exporting .hide-on-export {
-  display: none !important;
+.hide-on-export {
+  display: revert !important;
 }

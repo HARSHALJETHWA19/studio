@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Wand2, Type, Image as ImageIcon, Sparkles, FolderTree, Download, Plus, Palette } from "lucide-react";
+import { Wand2, Type, Image as ImageIcon, Sparkles, FolderTree, Plus, Palette } from "lucide-react";
 
 interface CanvasToolbarProps {
   onAddText: () => void;
@@ -12,7 +12,6 @@ interface CanvasToolbarProps {
   onOpenMoodSuggest: () => void;
   onOpenThematicClustering: () => void;
   onSetBackground: (background: string) => void;
-  onExport: (format: 'png' | 'pdf') => void;
 }
 
 const backgroundOptions = [
@@ -43,10 +42,9 @@ export function CanvasToolbar({
   onOpenMoodSuggest,
   onOpenThematicClustering,
   onSetBackground,
-  onExport,
 }: CanvasToolbarProps) {
   return (
-    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 hide-on-export">
+    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
       <div className="flex items-center gap-2 p-2 bg-card rounded-lg shadow-lg border">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -103,22 +101,6 @@ export function CanvasToolbar({
              </div>
           </PopoverContent>
         </Popover>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" title="Export">
-              <Download />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top">
-            <DropdownMenuItem onClick={() => onExport('png')}>
-              Export as PNG
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onExport('pdf')}>
-              Export as PDF
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </div>
   );

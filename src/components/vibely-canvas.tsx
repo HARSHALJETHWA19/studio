@@ -8,9 +8,6 @@ import { CanvasToolbar } from './canvas-toolbar';
 import { CanvasArea } from './canvas-area';
 import { MoodSuggestModal } from './mood-suggest-modal';
 import { ThematicClusteringModal } from './thematic-clustering-modal';
-import { useToast } from '@/hooks/use-toast';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 export function VibelyCanvas() {
   const [elements, setElements] = useLocalStorage<CanvasElement[]>('vibely-canvas-elements', []);
@@ -22,8 +19,6 @@ export function VibelyCanvas() {
   
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
-
-  const { toast } = useToast();
 
   const addElement = useCallback((type: 'text' | 'image', content: string, size = { width: 250, height: 150 }) => {
     setElements(prev => {
@@ -90,51 +85,6 @@ export function VibelyCanvas() {
     setBackground(newBackground);
   }, [setBackground]);
 
-  const handleExport = useCallback(async (format: 'png' | 'pdf') => {
-    setSelectedElementId(null);
-    
-    const exportArea = document.getElementById('main-content');
-    if (!exportArea) {
-      toast({ variant: 'destructive', title: 'Export failed', description: 'Could not find the content area to export.'});
-      return;
-    }
-
-    document.body.classList.add('exporting');
-    await new Promise(resolve => setTimeout(resolve, 100));
-    
-    try {
-        const canvas = await html2canvas(exportArea, {
-            useCORS: true,
-            allowTaint: true,
-            scale: 2,
-            logging: true,
-            width: exportArea.scrollWidth,
-            height: exportArea.scrollHeight,
-        });
-
-        if (format === 'png') {
-            const imgData = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.download = 'aura-board.png';
-            link.href = imgData;
-            link.click();
-        } else {
-            const pdf = new jsPDF({
-                orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
-                unit: 'px',
-                format: [canvas.width, canvas.height],
-            });
-            pdf.addImage(canvas, 'PNG', 0, 0, canvas.width, canvas.height);
-            pdf.save('aura-board.pdf');
-        }
-    } catch(e) {
-        console.error(e);
-        toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas. Check console for details.'})
-    } finally {
-      document.body.classList.remove('exporting');
-    }
-  }, [toast]);
-
   const openMoodSuggest = useCallback(() => setMoodSuggestOpen(true), []);
   const openThematicClustering = useCallback(() => setThematicClusteringOpen(true), []);
 
@@ -150,7 +100,6 @@ export function VibelyCanvas() {
         onOpenMoodSuggest={openMoodSuggest}
         onOpenThematicClustering={openThematicClustering}
         onSetBackground={handleSetBackground}
-        onExport={handleExport}
       />
       <CanvasArea
         elements={elements}
