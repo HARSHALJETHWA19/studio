@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { CanvasElement } from "@/lib/types";
@@ -29,16 +30,28 @@ export function CanvasArea({
     }
   }
 
+  const isGradient = background.startsWith('linear-gradient');
+  const isDataUrl = background.startsWith('data:');
+
+  const style: React.CSSProperties = {
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+  };
+
+  if (isDataUrl) {
+    style.backgroundImage = `url('${background}')`;
+  } else if (isGradient) {
+    style.backgroundImage = background;
+  } else {
+    style.backgroundColor = background;
+  }
+
   return (
     <div
       id="canvas-area"
       ref={canvasRef}
       className="absolute inset-0 w-full h-full"
-      style={{
-        background: background.startsWith('data:') ? `url('${background}')` : background,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
+      style={style}
       onClick={handleCanvasClick}
     >
       {elements.map((element) => (
