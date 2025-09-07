@@ -53,9 +53,13 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   }, [isDragging, isResizing, element.id, onUpdate]);
 
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button') || (e.target as HTMLElement).closest('[contenteditable=true]')) {
+    const target = e.target as HTMLElement;
+
+    // Prevent dragging when clicking on resize handle, delete button, or an already-focused editable element
+    if (target.closest('.resize-handle') || target.closest('.delete-button') || (target.closest('[contenteditable=true]') && document.activeElement === target)) {
       return;
     }
+
     e.preventDefault();
     e.stopPropagation();
     onSelect(element.id);
