@@ -100,6 +100,7 @@ export function VibelyCanvas() {
       setBackground(result.backgroundImageDataUri);
       toast({ title: "Success!", description: "New background generated." });
     } catch (error) {
+      console.error(error);
       toast({ variant: "destructive", title: "Error", description: "Failed to generate background." });
     } finally {
       setIsGeneratingBackground(false);

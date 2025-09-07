@@ -92,12 +92,16 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   };
 
-  // Set the initial content when the element content changes from the outside
   useEffect(() => {
     if (editableRef.current && element.type === 'text' && editableRef.current.innerHTML !== element.content) {
       editableRef.current.innerHTML = element.content;
     }
   }, [element.content, element.type]);
+
+  const handleEditableClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    onSelect(element.id);
+  }
 
   return (
     <div
@@ -126,7 +130,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
             suppressContentEditableWarning
             onBlur={handleContentChange}
             className="w-full h-full p-4 text-lg focus:outline-none cursor-text"
-            onClick={() => onSelect(element.id)}
+            onClick={handleEditableClick}
             dangerouslySetInnerHTML={{ __html: element.content }}
           />
         )}

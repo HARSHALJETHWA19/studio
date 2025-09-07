@@ -5,8 +5,17 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { HelpCircle, Share2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export function AppHeader() {
+  const { toast } = useToast();
+  const handleNotImplemented = () => {
+    toast({
+      title: "Not Implemented",
+      description: "This feature is not yet available.",
+    });
+  };
+
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
       <SidebarTrigger className="shrink-0 md:hidden" />
@@ -14,11 +23,11 @@ export function AppHeader() {
         <h1 className="font-semibold text-lg">Home</h1>
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" onClick={handleNotImplemented}>
           <Share2 className="mr-2 size-4" />
           Share
         </Button>
-        <Button variant="ghost" size="icon">
+        <Button variant="ghost" size="icon" onClick={handleNotImplemented}>
           <HelpCircle className="size-5" />
         </Button>
         <Avatar className="size-9">

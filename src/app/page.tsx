@@ -1,18 +1,29 @@
 
+"use client";
+
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CircleDot, Home as HomeIcon, Plus, Search, Settings } from "lucide-react";
 import { VibelyCanvas } from "@/components/vibely-canvas";
 import { AppHeader } from "@/components/app-header";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
+  const { toast } = useToast();
   const auras = [
     { id: 1, name: "Productivity", color: "text-blue-500" },
     { id: 2, name: "Design Inspiration", color: "text-purple-500" },
     { id: 3, name: "Meeting Notes", color: "text-green-500" },
     { id: 4, name: "Vacation Planning", color: "text-yellow-500" },
   ];
+
+  const handleNotImplemented = () => {
+    toast({
+      title: "Not Implemented",
+      description: "This feature is not yet available.",
+    });
+  };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -26,7 +37,7 @@ export default function Home() {
               </Avatar>
               <span className="text-lg font-semibold">Aura</span>
             </div>
-            <Button variant="outline" size="sm" className="w-full">
+            <Button variant="outline" size="sm" className="w-full" onClick={handleNotImplemented}>
               <Plus className="mr-2 size-4" />
               New Aura
             </Button>
@@ -50,7 +61,7 @@ export default function Home() {
               </SidebarMenuItem>
               {auras.map((aura) => (
                 <SidebarMenuItem key={aura.id}>
-                  <SidebarMenuButton tooltip={aura.name}>
+                  <SidebarMenuButton tooltip={aura.name} onClick={handleNotImplemented}>
                     <CircleDot className={aura.color} />
                     <span className="truncate">{aura.name}</span>
                   </SidebarMenuButton>
@@ -61,7 +72,7 @@ export default function Home() {
           <SidebarFooter>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Settings">
+                <SidebarMenuButton tooltip="Settings" onClick={handleNotImplemented}>
                   <Settings />
                   <span className="truncate">Settings</span>
                 </SidebarMenuButton>
