@@ -92,13 +92,23 @@ export function VibelyCanvas() {
 
   const handleExport = useCallback(async (format: 'png' | 'pdf') => {
     setSelectedElementId(null);
+    
+    document.body.classList.add('exporting');
     await new Promise(resolve => setTimeout(resolve, 100));
 
+    const exportArea = document.getElementById('main-content');
+    if (!exportArea) {
+      toast({ variant: 'destructive', title: 'Export failed', description: 'Could not find the content area to export.'});
+      document.body.classList.remove('exporting');
+      return;
+    }
+
     try {
-        const canvas = await html2canvas(document.body, {
+        const canvas = await html2canvas(exportArea, {
             useCORS: true,
             allowTaint: true,
-            scale: 2, // Higher scale for better quality
+            scale: 2,
+            logging: true,
         });
 
         const imgData = canvas.toDataURL('image/png');
@@ -120,6 +130,8 @@ export function VibelyCanvas() {
     } catch(e) {
         console.error(e);
         toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas. Check console for details.'})
+    } finally {
+      document.body.classList.remove('exporting');
     }
   }, [toast]);
 

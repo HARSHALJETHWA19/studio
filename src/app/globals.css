@@ -78,3 +78,7 @@
     cursor: se-resize;
   }
 }
+
+.exporting .hide-on-export {
+  display: none !important;
+}

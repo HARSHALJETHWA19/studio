@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export function CanvasToolbar({
   onExport,
 }: CanvasToolbarProps) {
   return (
-    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
+    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 hide-on-export">
       <div className="flex items-center gap-2 p-2 bg-card rounded-lg shadow-lg border">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

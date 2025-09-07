@@ -6,8 +6,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { HelpCircle, Share2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
-export function AppHeader() {
+export function AppHeader({ className }: { className?: string }) {
   const { toast } = useToast();
   const handleNotImplemented = () => {
     toast({
@@ -17,7 +18,7 @@ export function AppHeader() {
   };
 
   return (
-    <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
+    <header className={cn("flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6", className)}>
       <SidebarTrigger className="shrink-0 md:hidden" />
       <div className="w-full flex-1">
         <h1 className="font-semibold text-lg">Home</h1>

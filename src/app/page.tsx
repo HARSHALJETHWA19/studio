@@ -28,7 +28,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <SidebarProvider>
-        <Sidebar>
+        <Sidebar className="hide-on-export">
           <SidebarHeader>
             <div className="flex items-center gap-2">
               <Avatar className="size-8">
@@ -81,8 +81,8 @@ export default function Home() {
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <AppHeader />
-          <main className="flex-1 relative">
+          <AppHeader className="hide-on-export" />
+          <main className="flex-1 relative" id="main-content">
             <VibelyCanvas />
           </main>
         </SidebarInset>
