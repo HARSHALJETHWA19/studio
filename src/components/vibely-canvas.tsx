@@ -98,15 +98,35 @@ export function VibelyCanvas() {
     if (!canvasEl) return;
     
     try {
-        canvasEl.scrollTo(0, 0); // Scroll to top-left before capture
+        let maxWidth = 0;
+        let maxHeight = 0;
+
+        elements.forEach(el => {
+            const elRight = el.position.x + el.size.width;
+            const elBottom = el.position.y + el.size.height;
+            if (elRight > maxWidth) maxWidth = elRight;
+            if (elBottom > maxHeight) maxHeight = elBottom;
+        });
+        
+        // Add some padding
+        maxWidth += 50;
+        maxHeight += 50;
+
+        // Ensure minimum size is the viewport size
+        maxWidth = Math.max(canvasEl.offsetWidth, maxWidth);
+        maxHeight = Math.max(canvasEl.offsetHeight, maxHeight);
 
         const canvas = await html2canvas(canvasEl, {
             useCORS: true,
             allowTaint: true,
             scale: 2, 
             backgroundColor: null,
-            width: canvasEl.scrollWidth, // Use scrollWidth to capture full width
-            height: canvasEl.scrollHeight, // Use scrollHeight to capture full height
+            width: maxWidth,
+            height: maxHeight,
+            x: 0,
+            y: 0,
+            scrollX: 0,
+            scrollY: 0,
             onclone: (document) => {
                 document.querySelectorAll('img').forEach(img => {
                     if (img.crossOrigin !== 'anonymous') {
@@ -135,7 +155,7 @@ export function VibelyCanvas() {
         console.error(e);
         toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas. Check console for details.'})
     }
-  }, [toast]);
+  }, [toast, elements]);
 
   const openMoodSuggest = useCallback(() => setMoodSuggestOpen(true), []);
   const openThematicClustering = useCallback(() => setThematicClusteringOpen(true), []);
@@ -145,7 +165,7 @@ export function VibelyCanvas() {
   }
 
   return (
-    <div className="w-full h-full relative overflow-auto">
+    <div className="w-full h-full relative overflow-hidden">
       <CanvasToolbar
         onAddText={addText}
         onAddImage={addImage}
@@ -176,3 +196,5 @@ export function VibelyCanvas() {
     </div>
   );
 }
+
+    
