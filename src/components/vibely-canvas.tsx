@@ -92,49 +92,60 @@ export function VibelyCanvas() {
 
   const handleExport = useCallback(async (format: 'png' | 'pdf') => {
     setSelectedElementId(null);
-    await new Promise(resolve => setTimeout(resolve, 100)); // wait for selection state to clear
+    await new Promise(resolve => setTimeout(resolve, 100));
 
     const canvasEl = document.getElementById('canvas-area');
     if (!canvasEl) return;
-    
+
+    const originalWidth = canvasEl.style.width;
+    const originalHeight = canvasEl.style.height;
+
     try {
-        let maxWidth = 0;
-        let maxHeight = 0;
+        let bounds = {
+            left: Infinity,
+            top: Infinity,
+            right: 0,
+            bottom: 0,
+        };
 
-        elements.forEach(el => {
-            const elRight = el.position.x + el.size.width;
-            const elBottom = el.position.y + el.size.height;
-            if (elRight > maxWidth) maxWidth = elRight;
-            if (elBottom > maxHeight) maxHeight = elBottom;
-        });
-        
-        // Add some padding
-        maxWidth += 50;
-        maxHeight += 50;
+        if (elements.length > 0) {
+            elements.forEach(el => {
+                bounds.left = Math.min(bounds.left, el.position.x);
+                bounds.top = Math.min(bounds.top, el.position.y);
+                bounds.right = Math.max(bounds.right, el.position.x + el.size.width);
+                bounds.bottom = Math.max(bounds.bottom, el.position.y + el.size.height);
+            });
+        } else {
+            bounds = { left: 0, top: 0, right: canvasEl.offsetWidth, bottom: canvasEl.offsetHeight };
+        }
 
-        // Ensure minimum size is the viewport size
-        maxWidth = Math.max(canvasEl.offsetWidth, maxWidth);
-        maxHeight = Math.max(canvasEl.offsetHeight, maxHeight);
+        const padding = 50;
+        const captureWidth = bounds.right + padding - (bounds.left > padding ? bounds.left - padding : 0);
+        const captureHeight = bounds.bottom + padding - (bounds.top > padding ? bounds.top - padding : 0);
+
+        canvasEl.style.width = `${captureWidth}px`;
+        canvasEl.style.height = `${captureHeight}px`;
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+
 
         const canvas = await html2canvas(canvasEl, {
             useCORS: true,
             allowTaint: true,
-            scale: 2, 
+            scale: 2,
             backgroundColor: null,
-            width: maxWidth,
-            height: maxHeight,
+            width: captureWidth,
+            height: captureHeight,
             x: 0,
             y: 0,
-            scrollX: 0,
-            scrollY: 0,
-            onclone: (document) => {
-                document.querySelectorAll('img').forEach(img => {
-                    if (img.crossOrigin !== 'anonymous') {
-                        img.crossOrigin = 'anonymous';
-                    }
-                });
+             onclone: (document) => {
+                const clonedCanvas = document.getElementById('canvas-area');
+                if(clonedCanvas) {
+                    clonedCanvas.style.transform = `translate(-${bounds.left - padding}px, -${bounds.top - padding}px)`;
+                }
             }
         });
+
         const imgData = canvas.toDataURL('image/png');
 
         if (format === 'png') {
@@ -154,6 +165,9 @@ export function VibelyCanvas() {
     } catch(e) {
         console.error(e);
         toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas. Check console for details.'})
+    } finally {
+        canvasEl.style.width = originalWidth;
+        canvasEl.style.height = originalHeight;
     }
   }, [toast, elements]);
 
@@ -196,5 +210,3 @@ export function VibelyCanvas() {
     </div>
   );
 }
-
-    
