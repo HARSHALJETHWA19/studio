@@ -95,10 +95,8 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   }, [element.id, onUpdate]);
   
   const handleElementClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
     onSelect(element.id);
-    if ((e.target as HTMLElement).closest('.drag-handle')) {
-        return;
-    }
   };
 
   const handleEditableMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -144,6 +142,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
             height={element.size.height}
             className="w-full h-full object-cover pointer-events-none"
             data-ai-hint="abstract texture"
+            crossOrigin="anonymous"
           />
         )}
       </div>

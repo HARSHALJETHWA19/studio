@@ -98,7 +98,20 @@ export function VibelyCanvas() {
     if (!canvasEl) return;
     
     try {
-        const canvas = await html2canvas(canvasEl, { useCORS: true, allowTaint: true, scale: 2 });
+        const canvas = await html2canvas(canvasEl, {
+            useCORS: true,
+            allowTaint: true,
+            scale: 2,
+            onclone: (document) => {
+                // For Next.js <Image> components, the src might be processed.
+                // This attempts to find the original src if it exists.
+                document.querySelectorAll('img').forEach(img => {
+                    if ((img as any)._nextimage) {
+                        img.src = (img as any)._nextimage.src;
+                    }
+                });
+            }
+        });
         const imgData = canvas.toDataURL('image/png');
 
         if (format === 'png') {
@@ -116,7 +129,8 @@ export function VibelyCanvas() {
             pdf.save('aura-board.pdf');
         }
     } catch(e) {
-        toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas.'})
+        console.error(e);
+        toast({ variant: 'destructive', title: 'Export failed', description: 'Could not export canvas. Check console for details.'})
     }
   }, [toast]);
 
