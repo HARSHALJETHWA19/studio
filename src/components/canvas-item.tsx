@@ -21,9 +21,17 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
+  const [isDraggable, setIsDraggable] = useState(false);
   
   const dragStart = useRef({ x: 0, y: 0 });
   const resizeStart = useRef({ width: 0, height: 0, x: 0, y: 0 });
+
+  // When an element is deselected, turn off its draggable state
+  useEffect(() => {
+    if (!isSelected) {
+      setIsDraggable(false);
+    }
+  }, [isSelected]);
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);
@@ -32,7 +40,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   }, []);
   
   const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (isDragging) {
+    if (isDragging && isDraggable) {
       document.body.style.cursor = 'grabbing';
       onUpdate(element.id, {
         position: {
@@ -52,11 +60,11 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
         },
       });
     }
-  }, [isDragging, isResizing, element.id, onUpdate]);
+  }, [isDragging, isResizing, isDraggable, element.id, onUpdate]);
 
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    // If clicking on resize handle or delete button, do nothing else
-    if ((e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button')) {
+    // If we are not in a draggable state, or clicking a button, do nothing.
+    if (!isDraggable || (e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button')) {
       return;
     }
     
@@ -64,7 +72,14 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     onSelect(element.id);
     setIsDragging(true);
     dragStart.current = { x: e.clientX - element.position.x, y: e.clientY - element.position.y };
-  }, [element.id, element.position.x, element.position.y, onSelect]);
+  }, [element.id, element.position.x, element.position.y, onSelect, isDraggable]);
+
+  const handleDoubleClick = useCallback(() => {
+    if (element.type === 'text') {
+      setIsDraggable(true);
+      onSelect(element.id); // Also select it
+    }
+  }, [element.type, onSelect, element.id]);
   
   const handleResizeMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -99,8 +114,16 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   
   const handleEditableMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     onSelect(element.id);
+    // Stop the event from bubbling up to the main div's onMouseDown
+    // This prevents dragging when we just want to edit.
     e.stopPropagation();
   };
+
+  const getCursor = () => {
+    if (element.type === 'text' && isDraggable) return 'grab';
+    if (element.type === 'image') return 'grab';
+    return 'default';
+  }
 
   return (
     <div
@@ -108,6 +131,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
       className={cn(
         "absolute group transition-shadow select-none",
         isSelected ? "shadow-2xl ring-2 ring-primary ring-offset-2" : "shadow-md",
+        isDraggable ? 'ring-green-500 ring-2' : '',
         "bg-card rounded-lg"
       )}
       style={{
@@ -116,11 +140,12 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
         width: `${element.size.width}px`,
         height: `${element.size.height}px`,
         zIndex: element.zIndex,
-        cursor: isDragging ? "grabbing" : "grab",
+        cursor: getCursor(),
       }}
-      onMouseDown={handleMouseDown}
+      onMouseDown={element.type === 'image' ? handleMouseDown : undefined} // Image is always draggable
+      onDoubleClick={handleDoubleClick}
     >
-      <div className="w-full h-full overflow-hidden rounded-lg">
+      <div className="w-full h-full overflow-hidden rounded-lg" onMouseDown={element.type === 'text' ? handleMouseDown : undefined}>
         {element.type === 'text' ? (
            <div
             key={element.id}
