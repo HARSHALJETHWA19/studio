@@ -3,7 +3,7 @@
 
 import type { CanvasElement } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Trash2 } from "lucide-react";
+import { Trash2, Move } from "lucide-react";
 import Image from "next/image";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { Button } from "./ui/button";
@@ -21,17 +21,9 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
-  const [isDraggable, setIsDraggable] = useState(false);
   
   const dragStart = useRef({ x: 0, y: 0 });
   const resizeStart = useRef({ width: 0, height: 0, x: 0, y: 0 });
-
-  // When an element is deselected, turn off its draggable state
-  useEffect(() => {
-    if (!isSelected) {
-      setIsDraggable(false);
-    }
-  }, [isSelected]);
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);
@@ -40,7 +32,7 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
   }, []);
   
   const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (isDragging && isDraggable) {
+    if (isDragging) {
       document.body.style.cursor = 'grabbing';
       onUpdate(element.id, {
         position: {
@@ -60,26 +52,16 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
         },
       });
     }
-  }, [isDragging, isResizing, isDraggable, element.id, onUpdate]);
+  }, [isDragging, isResizing, element.id, onUpdate]);
 
-  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    // If we are not in a draggable state, or clicking a button, do nothing.
-    if (!isDraggable || (e.target as HTMLElement).closest('.resize-handle') || (e.target as HTMLElement).closest('.delete-button')) {
-      return;
-    }
-    
+  const handleDragMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     onSelect(element.id);
     setIsDragging(true);
     dragStart.current = { x: e.clientX - element.position.x, y: e.clientY - element.position.y };
-  }, [element.id, element.position.x, element.position.y, onSelect, isDraggable]);
+  }, [element.id, element.position.x, element.position.y, onSelect]);
 
-  const handleDoubleClick = useCallback(() => {
-    if (element.type === 'text') {
-      setIsDraggable(prev => !prev);
-      onSelect(element.id); // Also select it
-    }
-  }, [element.type, onSelect, element.id]);
   
   const handleResizeMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -112,18 +94,19 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
     onUpdate(element.id, { content: e.currentTarget.innerHTML });
   }, [element.id, onUpdate]);
   
-  const handleEditableMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleElementClick = (e: React.MouseEvent<HTMLDivElement>) => {
     onSelect(element.id);
+    if ((e.target as HTMLElement).closest('.drag-handle')) {
+        return;
+    }
+  };
+
+  const handleEditableMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     // Stop the event from bubbling up to the main div's onMouseDown
     // This prevents dragging when we just want to edit.
     e.stopPropagation();
   };
 
-  const getCursor = () => {
-    if (element.type === 'text' && isDraggable) return 'grab';
-    if (element.type === 'image') return 'grab';
-    return 'default';
-  }
 
   return (
     <div
@@ -131,7 +114,6 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
       className={cn(
         "absolute group transition-shadow select-none",
         isSelected ? "shadow-2xl ring-2 ring-primary ring-offset-2" : "shadow-md",
-        isDraggable ? 'ring-green-500 ring-2' : '',
         "bg-card rounded-lg"
       )}
       style={{
@@ -140,10 +122,8 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
         width: `${element.size.width}px`,
         height: `${element.size.height}px`,
         zIndex: element.zIndex,
-        cursor: getCursor(),
       }}
-      onMouseDown={element.type === 'image' ? handleMouseDown : isDraggable ? handleMouseDown : undefined} // Image is always draggable, text is only draggable if toggled
-      onDoubleClick={handleDoubleClick}
+      onClick={handleElementClick}
     >
       <div className="w-full h-full overflow-hidden rounded-lg">
         {element.type === 'text' ? (
@@ -170,6 +150,13 @@ export function CanvasItem({ element, onUpdate, onDelete, isSelected, onSelect }
 
       {isSelected && (
         <>
+          <div
+            className="drag-handle absolute -top-4 -left-4 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity"
+            onMouseDown={handleDragMouseDown}
+            title="Move"
+          >
+            <Move className="w-4 h-4" />
+          </div>
           <Button
             variant="destructive"
             size="icon"
